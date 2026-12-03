@@ -1,33 +1,19 @@
+rm unsigned-pod.yaml
 vi pod.yaml
 
-kubectl apply -f unsigned-pod.yaml 
-pod/nginx created
+kubectl taint node minikube app=blue:NoSchedule
+node/minikube tainted
+
+kubectl apply -f pod.yaml
+pod/myapp-pod created
+
+vi pod1.yaml
+
+kubectl apply -f pod1.yaml
+pod/jimmy created
 
 kubectl get pods
-NAME    READY   STATUS    RESTARTS   AGE
-nginx   0/1     Pending   0          6s
+NAME        READY   STATUS    RESTARTS   AGE
+jimmy       0/1     Pending   0          12s
+myapp-pod   1/1     Running   0          5m42s
 
-kubectl get nodes
-NAME       STATUS   ROLES           AGE   VERSION
-minikube   Ready    control-plane   19d   v1.37.0
-
-kubectl proxy &
-[1] 65029
-
-Starting to serve on 127.0.0.1:8001
-
-curl -X POST -H "Content-type: application/json" --data '{
-  "apiVersion": "v1",
-  "kind": "Binding",
-  "metadata": {
-    "name": "nginx"
-  },
-  "target": {
-    "apiVersion": "v1",
-    "kind": "Node",
-    "name": "minikube"
-  }
-}'   http://127.0.0.1:8001/api/v1/namespaces/default/pods/nginx/binding
-
-
-curl -X POST -H "Content-type: application/json" --data '{"apiVersion":"v1","kind":"Binding","metadata"{"name":"nginx"},"target":{"apiVersion":"v1","kind":"Node","name":"minikube"}}'   http://127.0.0.1:8001/api/v1/namespaces/default/pods/nginx/binding
