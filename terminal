@@ -1,65 +1,88 @@
-kubectl edit replicaset myapp-replicaset
-replicaset.apps/myapp-replicaset edited
+vi service-definition.yaml
 
-kubectl delete replicaset myapp-replicaset
-replicaset.apps "myapp-replicaset" deleted from default namespace
+kubectl create -f service-definition.yaml
+service/myapp-service created
 
-kubectl get replicaset
-No resources found in default namespace.
+kubectl get service
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP        18d
+myapp-service   NodePort    10.104.61.231   <none>        80:30008/TCP   11s
 
-vi deployment-definition.yaml
+kubectl describe service myapp-service
+Name:                     myapp-service
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=myapp,type=frontend
+Type:                     NodePort
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.104.61.231
+IPs:                      10.104.61.231
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30008/TCP
+Endpoints:                
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:                   <none>
 
-kubectl get replicaset
-No resources found in default namespace.
-
-kubectl apply -f deployment-definition.yaml
+kubectl create -f deployment-definition.yaml
 deployment.apps/myapp-deployment created
 
-kubectl get deployment
-NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-myapp-deployment   3/3     3            3           16s
+kubectl get pods
+NAME                               READY   STATUS    RESTARTS   AGE
+myapp-deployment-9d574775d-q2czz   1/1     Running   0          30s
+myapp-deployment-9d574775d-qmqpx   1/1     Running   0          30s
+myapp-deployment-9d574775d-xtg9s   1/1     Running   0          30s
 
-kubectl get replicaset
-NAME                         DESIRED   CURRENT   READY   AGE
-myapp-deployment-9d574775d   3         3         3       30s
+kubectl describe service myapp-service
+Name:                     myapp-service
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=myapp,type=frontend
+Type:                     NodePort
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.104.61.231
+IPs:                      10.104.61.231
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30008/TCP
+Endpoints:                10.244.0.26:80,10.244.0.28:80,10.244.0.27:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:                   <none>
 
-kubectl run nginx --image=nginx --dry-run=client -o yaml
+kubectl get pods
+NAME                               READY   STATUS    RESTARTS   AGE
+myapp-deployment-9d574775d-qmqpx   1/1     Running   0          4m5s
 
-apiVersion: v1
-kind: Pod
-metadata:
-  labels:
-    run: nginx
-  name: nginx
-spec:
-  containers:
-  - image: nginx
-    name: nginx
-    resources: {}
-  dnsPolicy: ClusterFirst
-  restartPolicy: Always
-status: {}
+kubectl describe service myapp-service
+Name:                     myapp-service
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=myapp,type=frontend
+Type:                     NodePort
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.104.61.231
+IPs:                      10.104.61.231
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30008/TCP
+Endpoints:                10.244.0.28:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:                   <none>
 
-kubectl create deployment --image=nginx nginx --dry-run=client -o yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    app: nginx
-  name: nginx
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: nginx
-  strategy: {}
-  template:
-    metadata:
-      labels:
-        app: nginx
-    spec:
-      containers:
-      - image: nginx
-        name: nginx
-        resources: {}
-status: {}
+kubectl get service
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP        18d
+myapp-service   NodePort    10.104.61.231   <none>        80:30008/TCP   10m
+
