@@ -1,13 +1,17 @@
-vi pod.yaml
+vi rc-definition.yaml
 
-kubectl apply -f pod.yaml
-pod/nginx created
+kubectl create -f rc-definition.yaml
+error: error parsing rc-definition.yaml: error converting YAML to JSON: yaml: line 13: found character that cannot start any token
 
+kubectl apply -f rc-definition.yaml
+replicationcontroller/myapp-rc created
 kubectl get pods
-NAME        READY   STATUS    RESTARTS   AGE
-myapp-pod   1/1     Running   0          123m
-nginx       1/1     Running   0          12s
+NAME             READY   STATUS    RESTARTS      AGE
+myapp-rc-bnh7d   1/1     Running   0             14s
+myapp-rc-pjvhk   1/1     Running   0             14s
+myapp-rc-vrv7p   1/1     Running   0             14s
+nginx            1/1     Running   1 (19m ago)   15h
 
-kubectl delete pod myapp-pod
-pod "myapp-pod" deleted from default namespace
-
+kubectl get replicationcontroller
+NAME       DESIRED   CURRENT   READY   AGE
+myapp-rc   3         3         3       38m
