@@ -1,3 +1,0 @@
-ReplicaSet Controller
-- helps run muiltiple instances of a sengle pod
-- automatically brings a new pod, when the existing one fails
