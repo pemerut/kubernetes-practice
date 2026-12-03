@@ -1,72 +1,54 @@
-kubectl get pods
-NAME                               READY   STATUS    RESTARTS   AGE
-myapp-deployment-9d574775d-qmqpx   1/1     Running   0          47m
+kubectl delete resourcequota compute-quota
+resourcequota "compute-quota" deleted from default namespace
 
-kubectl apply -f deployment-definition.yaml
-deployment.apps/myapp-deployment configured
+kubectl create deployment --replicas=2 --image=nginx --d
+ry-run=client -o yaml nobe 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: nobe
+  name: nobe
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nobe
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: nobe
+    spec:
+      containers:
+      - image: nginx
+        name: nginx
+        resources: {}
+status: {}
 
-kubectl get pods
-NAME                               READY   STATUS    RESTARTS   AGE
-myapp-deployment-9d574775d-9jbjg   1/1     Running   0          9s
-myapp-deployment-9d574775d-f8bk4   1/1     Running   0          9s
-myapp-deployment-9d574775d-qmqpx   1/1     Running   0          47m
+kubectl apply -f pod.yaml 
+pod/nginx created
 
-kubectl get namespaces
-NAME                   STATUS   AGE
-default                Active   18d
-kube-node-lease        Active   18d
-kube-public            Active   18d
-kube-system            Active   18d
-kubernetes-dashboard   Active   18d
+kubectl expose pod nginx \
+> --name nginx-service \
+> --port=6379 \
+> --dry-run=client \
+> -o yaml
 
-kubectl get pods -n kube-system
-NAME                               READY   STATUS    RESTARTS         AGE
-coredns-559f6c778d-s47l6           1/1     Running   8 (3h44m ago)    18d
-etcd-minikube                      1/1     Running   8 (3h44m ago)    18d
-kindnet-x66kf                      1/1     Running   8 (3h44m ago)    18d
-kube-apiserver-minikube            1/1     Running   8 (3h44m ago)    18d
-kube-controller-manager-minikube   1/1     Running   8 (3h44m ago)    18d
-kube-proxy-hzm4p                   1/1     Running   8 (3h44m ago)    18d
-kube-scheduler-minikube            1/1     Running   8 (3h44m ago)    18d
-storage-provisioner                1/1     Running   16 (3h43m ago)   18d
-
-vi namespace-dev.yaml
-
-kubectl apply -f namespace-dev.yaml
-namespace/dev created
-
-kubectl get namespaces
-NAME                   STATUS   AGE
-default                Active   18d
-dev                    Active   9s
-kube-node-lease        Active   18d
-kube-public            Active   18d
-kube-system            Active   18d
-kubernetes-dashboard   Active   18d
-
-kubectl get all -n dev
-No resources found in dev namespace.
-
-kubectl delete namespace dev
-namespace "dev" deleted
-
-kubectl create namespace dev
-namespace/dev created
-
-kubectl get namespace
-NAME                   STATUS   AGE
-default                Active   18d
-dev                    Active   21s
-kube-node-lease        Active   18d
-kube-public            Active   18d
-kube-system            Active   18d
-kubernetes-dashboard   Active   18d
-
-vi compute-quota.yaml
-
-kubectl apply -f compute-quota.yaml
-resourcequota/compute-quota created
-
-kubectl get resourcequota
-NAME            REQUEST                                                 LIMIT                                     AGE
-compute-quota   pods: 3/10, requests.cpu: 0/4, requests.memory: 0/5Gi   limits.cpu: 0/10, limits.memory: 0/10Gi   16s
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: nginx
+    tier: frontend
+  name: nginx-service
+spec:
+  ports:
+  - port: 6379
+    protocol: TCP
+    targetPort: 6379
+  selector:
+    app: nginx
+    tier: frontend
+status:
+  loadBalancer: {}
