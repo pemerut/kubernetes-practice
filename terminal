@@ -1,54 +1,87 @@
-kubectl delete resourcequota compute-quota
-resourcequota "compute-quota" deleted from default namespace
+kubectl api-resources
 
-kubectl create deployment --replicas=2 --image=nginx --d
-ry-run=client -o yaml nobe 
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  labels:
-    app: nobe
-  name: nobe
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: nobe
-  strategy: {}
-  template:
-    metadata:
-      labels:
-        app: nobe
-    spec:
-      containers:
-      - image: nginx
-        name: nginx
-        resources: {}
-status: {}
 
-kubectl apply -f pod.yaml 
-pod/nginx created
+kubectl explain service
+KIND:       Service
+VERSION:    v1
 
-kubectl expose pod nginx \
-> --name nginx-service \
-> --port=6379 \
-> --dry-run=client \
-> -o yaml
+DESCRIPTION:
+    Service is a named abstraction of software service (for example, mysql)
+    consisting of local port (for example 3306) that the proxy listens on, and
+    the selector that determines which pods will answer requests sent through
+    the proxy.
+    
+FIELDS:
+  apiVersion    <string>
+    APIVersion defines the versioned schema of this representation of an object.
+    Servers should convert recognized schemas to the latest internal value, and
+    may reject unrecognized values. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
 
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: nginx
-    tier: frontend
-  name: nginx-service
-spec:
-  ports:
-  - port: 6379
-    protocol: TCP
-    targetPort: 6379
-  selector:
-    app: nginx
-    tier: frontend
-status:
-  loadBalancer: {}
+  kind  <string>
+    Kind is a string value representing the REST resource this object
+    represents. Servers may infer this from the endpoint the client submits
+    requests to. Cannot be updated. In CamelCase. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+
+  metadata      <ObjectMeta>
+    Standard object's metadata. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+
+  spec  <ServiceSpec>
+    Spec defines the behavior of a service.
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+  status        <ServiceStatus>
+    Most recently observed status of the service. Populated by the system.
+    Read-only. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+
+kubectl explain service.spec
+KIND:       Service
+VERSION:    v1
+
+FIELD: spec <ServiceSpec>
+
+
+kubectl explain service.spec.selector
+KIND:       Service
+VERSION:    v1
+
+FIELD: selector <map[string]string>
+
+
+DESCRIPTION:
+    Route service traffic to pods with label keys and values matching this
+    selector. If empty or not present, the service is assumed to have an
+    external process managing its endpoints, which Kubernetes will not modify.
+    Only applies to types ClusterIP, NodePort, and LoadBalancer. Ignored if type
+    is ExternalName. More info:
+    https://kubernetes.io/docs/concepts/services-networking/service/
+
+
+
+kubectl explain service --recursive
+KIND:       Service
+VERSION:    v1
+
+DESCRIPTION:
+    Service is a named abstraction of software service (for example, mysql)
+    consisting of local port (for example 3306) that the proxy listens on, and
+    the selector that determines which pods will answer requests sent through
+    the proxy.
+    
+FIELDS:
+  apiVersion    <string>
+  kind  <string>
+  metadata      <ObjectMeta>
+    annotations <map[string]string>
+    creationTimestamp   <string>
+    deletionGracePeriodSeconds  <integer>
+    deletionTimestamp   <string>
+    finalizers  <[]string>
+    generateName        <string>
+    generation  <integer>
+    labels      <map[string]string>
+    managedFields       <[]ManagedFieldsEntry>
