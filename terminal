@@ -1,88 +1,72 @@
-vi service-definition.yaml
+kubectl get pods
+NAME                               READY   STATUS    RESTARTS   AGE
+myapp-deployment-9d574775d-qmqpx   1/1     Running   0          47m
 
-kubectl create -f service-definition.yaml
-service/myapp-service created
-
-kubectl get service
-NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
-kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP        18d
-myapp-service   NodePort    10.104.61.231   <none>        80:30008/TCP   11s
-
-kubectl describe service myapp-service
-Name:                     myapp-service
-Namespace:                default
-Labels:                   <none>
-Annotations:              <none>
-Selector:                 app=myapp,type=frontend
-Type:                     NodePort
-IP Family Policy:         SingleStack
-IP Families:              IPv4
-IP:                       10.104.61.231
-IPs:                      10.104.61.231
-Port:                     <unset>  80/TCP
-TargetPort:               80/TCP
-NodePort:                 <unset>  30008/TCP
-Endpoints:                
-Session Affinity:         None
-External Traffic Policy:  Cluster
-Internal Traffic Policy:  Cluster
-Events:                   <none>
-
-kubectl create -f deployment-definition.yaml
-deployment.apps/myapp-deployment created
+kubectl apply -f deployment-definition.yaml
+deployment.apps/myapp-deployment configured
 
 kubectl get pods
 NAME                               READY   STATUS    RESTARTS   AGE
-myapp-deployment-9d574775d-q2czz   1/1     Running   0          30s
-myapp-deployment-9d574775d-qmqpx   1/1     Running   0          30s
-myapp-deployment-9d574775d-xtg9s   1/1     Running   0          30s
+myapp-deployment-9d574775d-9jbjg   1/1     Running   0          9s
+myapp-deployment-9d574775d-f8bk4   1/1     Running   0          9s
+myapp-deployment-9d574775d-qmqpx   1/1     Running   0          47m
 
-kubectl describe service myapp-service
-Name:                     myapp-service
-Namespace:                default
-Labels:                   <none>
-Annotations:              <none>
-Selector:                 app=myapp,type=frontend
-Type:                     NodePort
-IP Family Policy:         SingleStack
-IP Families:              IPv4
-IP:                       10.104.61.231
-IPs:                      10.104.61.231
-Port:                     <unset>  80/TCP
-TargetPort:               80/TCP
-NodePort:                 <unset>  30008/TCP
-Endpoints:                10.244.0.26:80,10.244.0.28:80,10.244.0.27:80
-Session Affinity:         None
-External Traffic Policy:  Cluster
-Internal Traffic Policy:  Cluster
-Events:                   <none>
+kubectl get namespaces
+NAME                   STATUS   AGE
+default                Active   18d
+kube-node-lease        Active   18d
+kube-public            Active   18d
+kube-system            Active   18d
+kubernetes-dashboard   Active   18d
 
-kubectl get pods
-NAME                               READY   STATUS    RESTARTS   AGE
-myapp-deployment-9d574775d-qmqpx   1/1     Running   0          4m5s
+kubectl get pods -n kube-system
+NAME                               READY   STATUS    RESTARTS         AGE
+coredns-559f6c778d-s47l6           1/1     Running   8 (3h44m ago)    18d
+etcd-minikube                      1/1     Running   8 (3h44m ago)    18d
+kindnet-x66kf                      1/1     Running   8 (3h44m ago)    18d
+kube-apiserver-minikube            1/1     Running   8 (3h44m ago)    18d
+kube-controller-manager-minikube   1/1     Running   8 (3h44m ago)    18d
+kube-proxy-hzm4p                   1/1     Running   8 (3h44m ago)    18d
+kube-scheduler-minikube            1/1     Running   8 (3h44m ago)    18d
+storage-provisioner                1/1     Running   16 (3h43m ago)   18d
 
-kubectl describe service myapp-service
-Name:                     myapp-service
-Namespace:                default
-Labels:                   <none>
-Annotations:              <none>
-Selector:                 app=myapp,type=frontend
-Type:                     NodePort
-IP Family Policy:         SingleStack
-IP Families:              IPv4
-IP:                       10.104.61.231
-IPs:                      10.104.61.231
-Port:                     <unset>  80/TCP
-TargetPort:               80/TCP
-NodePort:                 <unset>  30008/TCP
-Endpoints:                10.244.0.28:80
-Session Affinity:         None
-External Traffic Policy:  Cluster
-Internal Traffic Policy:  Cluster
-Events:                   <none>
+vi namespace-dev.yaml
 
-kubectl get service
-NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
-kubernetes      ClusterIP   10.96.0.1       <none>        443/TCP        18d
-myapp-service   NodePort    10.104.61.231   <none>        80:30008/TCP   10m
+kubectl apply -f namespace-dev.yaml
+namespace/dev created
 
+kubectl get namespaces
+NAME                   STATUS   AGE
+default                Active   18d
+dev                    Active   9s
+kube-node-lease        Active   18d
+kube-public            Active   18d
+kube-system            Active   18d
+kubernetes-dashboard   Active   18d
+
+kubectl get all -n dev
+No resources found in dev namespace.
+
+kubectl delete namespace dev
+namespace "dev" deleted
+
+kubectl create namespace dev
+namespace/dev created
+
+kubectl get namespace
+NAME                   STATUS   AGE
+default                Active   18d
+dev                    Active   21s
+kube-node-lease        Active   18d
+kube-public            Active   18d
+kube-system            Active   18d
+kubernetes-dashboard   Active   18d
+
+vi compute-quota.yaml
+
+kubectl apply -f compute-quota.yaml
+resourcequota/compute-quota created
+
+kubectl get resourcequota
+NAME            REQUEST                                                 LIMIT                                     AGE
+compute-quota   pods: 3/10, requests.cpu: 0/4, requests.memory: 0/5Gi   limits.cpu: 0/10, limits.memory: 0/10Gi   16s
