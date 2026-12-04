@@ -1,19 +1,14 @@
-rm unsigned-pod.yaml
-vi pod.yaml
-
-kubectl taint node minikube app=blue:NoSchedule
-node/minikube tainted
-
-kubectl apply -f pod.yaml
-pod/myapp-pod created
-
-vi pod1.yaml
-
-kubectl apply -f pod1.yaml
-pod/jimmy created
+kubectl taint node minikube app=blue:NoSchedule-
+node/minikube untainted
 
 kubectl get pods
 NAME        READY   STATUS    RESTARTS   AGE
-jimmy       0/1     Pending   0          12s
-myapp-pod   1/1     Running   0          5m42s
+jimmy       1/1     Running   0          69m
+myapp-pod   1/1     Running   0          75m
+
+vi limit-range-cpu.yaml
+vi limit-range-memory.yaml
+
+kubectl get daemonset
+No resources found in default namespace.
 
