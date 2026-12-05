@@ -12,3 +12,34 @@ vi limit-range-memory.yaml
 kubectl get daemonset
 No resources found in default namespace.
 
+kubectl get pod -A
+NAMESPACE              NAME                                         READY   STATUS    RESTARTS         AGE
+default                jimmy                                        1/1     Running   1 (7h21m ago)    22h
+default                myapp-pod                                    1/1     Running   1 (7h21m ago)    23h
+kube-system            coredns-559f6c778d-s47l6                     1/1     Running   9 (7h21m ago)    20d
+kube-system            etcd-minikube                                1/1     Running   9 (7h21m ago)    20d
+kube-system            kindnet-x66kf                                1/1     Running   9 (7h21m ago)    20d
+kube-system            kube-apiserver-minikube                      1/1     Running   9 (7h21m ago)    20d
+kube-system            kube-controller-manager-minikube             1/1     Running   9 (7h21m ago)    20d
+kube-system            kube-proxy-hzm4p                             1/1     Running   9 (7h21m ago)    20d
+kube-system            kube-scheduler-minikube                      1/1     Running   9 (7h21m ago)    20d
+kube-system            storage-provisioner                          1/1     Running   18 (7h21m ago)   20d
+kubernetes-dashboard   dashboard-metrics-scraper-69cbd87b98-lp6ft   1/1     Running   9 (7h21m ago)    20d
+kubernetes-dashboard   kubernetes-dashboard-6df74558bd-248qx        1/1     Running   18 (7h21m ago)   20d
+
+kubectl get priorityclass
+NAME                      VALUE        GLOBAL-DEFAULT   AGE   PREEMPTIONPOLICY
+system-cluster-critical   2000000000   false            21d   PreemptLowerPriority
+system-node-critical      2000001000   false            21d   PreemptLowerPriority
+
+kubectl api-resources | grep 'priorityclass'
+priorityclasses                     pc           scheduling.k8s.io/v1              false        PriorityClass
+
+kubectl explain priorityclasses
+GROUP:      scheduling.k8s.io
+KIND:       PriorityClass
+VERSION:    v1
+
+DESCRIPTION:
+    PriorityClass defines mapping from a priority class name to the priority
+    integer value. The value can be any valid integer.
