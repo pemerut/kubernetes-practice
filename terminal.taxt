@@ -1,0 +1,50 @@
+vi high.yaml
+
+kubectl apply -f high.yaml
+priorityclass.scheduling.k8s.io/high-priority created
+
+kubectl get priorityclass
+NAME                      VALUE        GLOBAL-DEFAULT   AGE   PREEMPTIONPOLICY
+high-priority             100000       false            9s    PreemptLowerPriority
+system-cluster-critical   2000000000   false            24m   PreemptLowerPriority
+system-node-critical      2000001000   false            24m   PreemptLowerPriority
+
+vi low.yaml
+
+kubectl apply -f low.yaml
+priorityclass.scheduling.k8s.io/low-priority created
+
+kubectl describe priorityclass low-priority
+Name:              low-priority
+Value:             1000
+GlobalDefault:     false
+PreemptionPolicy:  PreemptLowerPriority
+Description:       
+Annotations:       kubectl.kubernetes.io/last-applied-configuration={"apiVersion":"scheduling.k8s.io/v1","globalDefault":false,"kind":"PriorityClass","metadata":{"annotations":{},"name":"low-priority"},"value":1000}
+
+Events:  <none>
+
+kubectl describe priorityclass system-node-critical
+Name:              system-node-critical
+Value:             2000001000
+GlobalDefault:     false
+PreemptionPolicy:  PreemptLowerPriority
+Description:       Used for system critical pods that must not be moved from their current node.
+Annotations:       <none>
+Events:            <none>
+
+kubectl run low-prio-pod --image nginx --dry-run=client -o yaml > lpod.yaml
+
+kubectl apply -f lpod.yaml
+pod/low-prio-pod created
+
+kubectl run high-prio-pod --image nginx --dry-run=client -o yaml > hpod.yaml
+
+kubectl apply -f hpod.yaml
+pod/high-prio-pod created
+
+kubectl get pods -o custom-columns="NAME:.metadata.name,PRIORITY:.spec.priorityClassName"
+NAME            PRIORITY
+high-prio-pod   high-priority
+low-prio-pod    low-priority
+
