@@ -1,18 +1,37 @@
-minikube addons
-addons modifies minikube addons files using subcommands like "minikube addons enable dashboard"
-minikube addons list
-minikube addons enable metrics-server
+kubectl get pod
+NAME       READY   STATUS    RESTARTS   AGE
+webapp-1   1/1     Running   0          19s
 
-kubectl top node
-NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
-minikube   74m          0%       1367Mi          4%  
+kubectl describe pod webapp-1
+Name:             webapp-1
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.23.137
+Start Time:       Sat, 12 Dec 2026 19:57:45 +0000
+Labels:           name=webapp-1
+Annotations:      <none>
+Status:           Running
+IP:               10.22.0.10
 
-kubectl top pod
-NAME        CPU(cores)   MEMORY(bytes)   
-jimmy       0m           15Mi            
-myapp-pod   0m           27Mi  
+kubectl logs webapp-1
+[2026-12-12 19:57:49,333] INFO in event-simulator: USER1 is viewing page3
+[2026-12-12 19:57:50,335] INFO in event-simulator: USER4 is viewing page1
+[2026-12-12 19:57:51,335] INFO in event-simulator: USER1 is viewing page1
+[2026-12-12 19:57:52,336] INFO in event-simulator: USER3 logged in
+[2026-12-12 19:57:53,337] INFO in event-simulator: USER2 logged out
+[2026-12-12 19:57:54,338] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
 
-kubectl logs jimmy
- kubectl describe pod jimmy
+kubectl get pod
+NAME       READY   STATUS    RESTARTS   AGE
+webapp-1   1/1     Running   0          3m12s
+webapp-2   2/2     Running   0          20s
 
-kubectl logs jimmy nginx
+kubectl describe pod webapp-2
+Name:             webapp-2
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.23.137
+
+kubectl logs webapp-2 -c simple-webapp
