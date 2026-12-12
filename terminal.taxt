@@ -1,96 +1,18 @@
-kubectl exec kube-apiserver-minikube -n kube-system -- kube-apiserver -h
+minikube addons
+addons modifies minikube addons files using subcommands like "minikube addons enable dashboard"
+minikube addons list
+minikube addons enable metrics-server
 
-kubectl exec kube-apiserver-minikube -n kube-system -- kube-apiserver -h | grep 'enable-admission-plugins'
+kubectl top node
+NAME       CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+minikube   74m          0%       1367Mi          4%  
 
-kubectl get namespace
-NAME              STATUS   AGE
-default           Active   15m
-kube-flannel      Active   15m
-kube-node-lease   Active   15m
-kube-public       Active   15m
-kube-system       Active   15m
+kubectl top pod
+NAME        CPU(cores)   MEMORY(bytes)   
+jimmy       0m           15Mi            
+myapp-pod   0m           27Mi  
 
-kubectl create namespace webhook-demo
-namespace/webhook-demo created
+kubectl logs jimmy
+ kubectl describe pod jimmy
 
-kubectl get namespace
-NAME              STATUS   AGE
-default           Active   16m
-kube-flannel      Active   16m
-kube-node-lease   Active   16m
-kube-public       Active   16m
-kube-system       Active   16m
-webhook-demo      Active   20s
-
-kubectl create secret tls webhook-server-tls --cert=/root/keys/webhook-server-tls.crt --ke
-y=/root/keys/webhook-server-tls.key -n webhook-demo
-secret/webhook-server-tls created
-
-cat webhook-deployment.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: webhook-server
-  namespace: webhook-demo
-  labels:
-    app: webhook-server
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: webhook-server
-  template:
-    metadata:
-      labels:
-        app: webhook-server
-    spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1234
-      containers:
-      - name: server
-        image: stackrox/admission-controller-webhook-demo:latest
-        imagePullPolicy: Always
-        ports:
-        - containerPort: 8443
-          name: webhook-api
-        volumeMounts:
-        - name: webhook-tls-certs
-          mountPath: /run/secrets/tls
-          readOnly: true
-      volumes:
-      - name: webhook-tls-certs
-        secret:
-          secretName: webhook-server-tls
-          \
-
-kubectl apply -f webhook-deployment.yaml
-deployment.apps/webhook-server created
-
-kubectl get deployment -n webhook-demo
-NAME             READY   UP-TO-DATE   AVAILABLE   AGE
-webhook-server   1/1     1            1           42s
-
-cat webhook-service.yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: webhook-server
-  namespace: webhook-demo
-spec:
-  selector:
-    app: webhook-server
-  ports:
-    - port: 443
-      targetPort: webhook-api
-
-
-kubectl apply -f webhook-service.yaml
-service/webhook-server created
-
-kubectl get service -n webhook-demo
-NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
-webhook-server   ClusterIP   172.20.85.165   <none>        443/TCP   28s
-
-kubectl apply -f /root/webhook-configuration.yaml
-mutatingwebhookconfiguration.admissionregistration.k8s.io/demo-webhook created
+kubectl logs jimmy nginx
