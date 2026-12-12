@@ -1,50 +1,96 @@
-vi high.yaml
+kubectl exec kube-apiserver-minikube -n kube-system -- kube-apiserver -h
 
-kubectl apply -f high.yaml
-priorityclass.scheduling.k8s.io/high-priority created
+kubectl exec kube-apiserver-minikube -n kube-system -- kube-apiserver -h | grep 'enable-admission-plugins'
 
-kubectl get priorityclass
-NAME                      VALUE        GLOBAL-DEFAULT   AGE   PREEMPTIONPOLICY
-high-priority             100000       false            9s    PreemptLowerPriority
-system-cluster-critical   2000000000   false            24m   PreemptLowerPriority
-system-node-critical      2000001000   false            24m   PreemptLowerPriority
+kubectl get namespace
+NAME              STATUS   AGE
+default           Active   15m
+kube-flannel      Active   15m
+kube-node-lease   Active   15m
+kube-public       Active   15m
+kube-system       Active   15m
 
-vi low.yaml
+kubectl create namespace webhook-demo
+namespace/webhook-demo created
 
-kubectl apply -f low.yaml
-priorityclass.scheduling.k8s.io/low-priority created
+kubectl get namespace
+NAME              STATUS   AGE
+default           Active   16m
+kube-flannel      Active   16m
+kube-node-lease   Active   16m
+kube-public       Active   16m
+kube-system       Active   16m
+webhook-demo      Active   20s
 
-kubectl describe priorityclass low-priority
-Name:              low-priority
-Value:             1000
-GlobalDefault:     false
-PreemptionPolicy:  PreemptLowerPriority
-Description:       
-Annotations:       kubectl.kubernetes.io/last-applied-configuration={"apiVersion":"scheduling.k8s.io/v1","globalDefault":false,"kind":"PriorityClass","metadata":{"annotations":{},"name":"low-priority"},"value":1000}
+kubectl create secret tls webhook-server-tls --cert=/root/keys/webhook-server-tls.crt --ke
+y=/root/keys/webhook-server-tls.key -n webhook-demo
+secret/webhook-server-tls created
 
-Events:  <none>
+cat webhook-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webhook-server
+  namespace: webhook-demo
+  labels:
+    app: webhook-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webhook-server
+  template:
+    metadata:
+      labels:
+        app: webhook-server
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1234
+      containers:
+      - name: server
+        image: stackrox/admission-controller-webhook-demo:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8443
+          name: webhook-api
+        volumeMounts:
+        - name: webhook-tls-certs
+          mountPath: /run/secrets/tls
+          readOnly: true
+      volumes:
+      - name: webhook-tls-certs
+        secret:
+          secretName: webhook-server-tls
+          \
 
-kubectl describe priorityclass system-node-critical
-Name:              system-node-critical
-Value:             2000001000
-GlobalDefault:     false
-PreemptionPolicy:  PreemptLowerPriority
-Description:       Used for system critical pods that must not be moved from their current node.
-Annotations:       <none>
-Events:            <none>
+kubectl apply -f webhook-deployment.yaml
+deployment.apps/webhook-server created
 
-kubectl run low-prio-pod --image nginx --dry-run=client -o yaml > lpod.yaml
+kubectl get deployment -n webhook-demo
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+webhook-server   1/1     1            1           42s
 
-kubectl apply -f lpod.yaml
-pod/low-prio-pod created
+cat webhook-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: webhook-server
+  namespace: webhook-demo
+spec:
+  selector:
+    app: webhook-server
+  ports:
+    - port: 443
+      targetPort: webhook-api
 
-kubectl run high-prio-pod --image nginx --dry-run=client -o yaml > hpod.yaml
 
-kubectl apply -f hpod.yaml
-pod/high-prio-pod created
+kubectl apply -f webhook-service.yaml
+service/webhook-server created
 
-kubectl get pods -o custom-columns="NAME:.metadata.name,PRIORITY:.spec.priorityClassName"
-NAME            PRIORITY
-high-prio-pod   high-priority
-low-prio-pod    low-priority
+kubectl get service -n webhook-demo
+NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+webhook-server   ClusterIP   172.20.85.165   <none>        443/TCP   28s
 
+kubectl apply -f /root/webhook-configuration.yaml
+mutatingwebhookconfiguration.admissionregistration.k8s.io/demo-webhook created
