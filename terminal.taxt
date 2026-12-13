@@ -1,37 +1,42 @@
-kubectl get pod
+kubectl get pods
+controlplane ~ ➜ kubectl get pods
 NAME       READY   STATUS    RESTARTS   AGE
-webapp-1   1/1     Running   0          19s
-
-kubectl describe pod webapp-1
-Name:             webapp-1
-Namespace:        default
-Priority:         0
-Service Account:  default
-Node:             controlplane/10.244.23.137
-Start Time:       Sat, 12 Dec 2026 19:57:45 +0000
-Labels:           name=webapp-1
-Annotations:      <none>
-Status:           Running
-IP:               10.22.0.10
+webapp-1   1/1     Running   0          53s
 
 kubectl logs webapp-1
-[2026-12-12 19:57:49,333] INFO in event-simulator: USER1 is viewing page3
-[2026-12-12 19:57:50,335] INFO in event-simulator: USER4 is viewing page1
-[2026-12-12 19:57:51,335] INFO in event-simulator: USER1 is viewing page1
-[2026-12-12 19:57:52,336] INFO in event-simulator: USER3 logged in
-[2026-12-12 19:57:53,337] INFO in event-simulator: USER2 logged out
-[2026-12-12 19:57:54,338] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+kubectl logs webapp-1 | grep -i USER5
+[2026-08-17 14:55:27,192] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2026-08-17 14:55:32,199] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+[2026-08-17 14:55:37,206] WARNING in event-simulator: USER5 Failed to Login as the account is locked due to MANY FAILED ATTEMPTS.
+...
 
-kubectl get pod
-NAME       READY   STATUS    RESTARTS   AGE
-webapp-1   1/1     Running   0          3m12s
-webapp-2   2/2     Running   0          20s
+kubectl get pods
+controlplane ~ ➜ kubectl get pods
+NAME        READY   STATUS    RESTARTS   AGE
+webapp-1    1/1     Running   0          2m9s
+webapp-2    2/2     Running   0          10s
 
 kubectl describe pod webapp-2
-Name:             webapp-2
-Namespace:        default
-Priority:         0
-Service Account:  default
-Node:             controlplane/10.244.23.137
+
+Containers:
+  simple-webapp:
+    Image:          kodekloud/event-simulator
+    State:          Running
+    Ready:          True
+    Environment:
+      OVERRIDE_USER: USER30
+  db:
+    Image:          busybox
+    Command:
+      sleep 5000
+    State:          Running
+    Ready:          True
 
 kubectl logs webapp-2 -c simple-webapp
+[2026-08-17 14:58:30,135] INFO in event-simulator: USER1 is viewing page3
+[2026-08-17 14:58:32,136] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2026-08-17 14:58:35,140] WARNING in event-simulator: USER5 Failed to Login as the account is Locked due to MANY FAILED ATTEMPTS.
+[2026-08-17 14:58:40,146] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+[2026-08-17 14:58:48,157] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
+...
+[2026-08-17 14:59:20,192] WARNING in event-simulator: USER30 Order failed as the item is OUT OF STOCK.
