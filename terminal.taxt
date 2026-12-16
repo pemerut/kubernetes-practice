@@ -21,3 +21,19 @@ myapp-pod                  1/1     Running        7 (13m ago)   12d
 kubectl rollout undo deployment/example
 Warning: resource deployments/example was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
 deployment.apps/example rolled back
+
+
+kubectl get replicaset
+NAME                 DESIRED   CURRENT   READY   AGE
+example-78f6f5c54b   3         3         3       15m
+example-867dfd566f   0         0         0       5m30s
+
+kubectl rollout status deployment/example
+deployment "example" successfully rolled out
+
+kubectl rollout history deployment/example
+deployment.apps/example 
+REVISION  CHANGE-CAUSE
+2         <none>
+3         <none>
+
