@@ -16,7 +16,7 @@ spec:
         app: example
     spec:
       containers:
-      - image: nginx
+      - image: nginx:1.7.1
         name: nginx
         resources: {}
 status: {}

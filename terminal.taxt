@@ -1,0 +1,23 @@
+kubectl get pod
+NAME                       READY   STATUS    RESTARTS      AGE
+example-78f6f5c54b-57jkn   1/1     Running   0             9m3s
+example-78f6f5c54b-7fzlj   1/1     Running   0             9m3s
+example-78f6f5c54b-q4c6n   1/1     Running   0             9m3s
+jimmy                      1/1     Running   3 (11m ago)   5d20h
+myapp-pod                  1/1     Running   7 (11m ago)   12d
+
+kubectl apply -f deployment.yaml
+deployment.apps/example configured
+
+kubectl get pod
+NAME                       READY   STATUS         RESTARTS      AGE
+example-78f6f5c54b-57jkn   1/1     Running        0             10m
+example-78f6f5c54b-7fzlj   1/1     Running        0             10m
+example-78f6f5c54b-q4c6n   1/1     Running        0             10m
+example-867dfd566f-cbczh   0/1     ErrImagePull   0             11s
+jimmy                      1/1     Running        3 (13m ago)   5d20h
+myapp-pod                  1/1     Running        7 (13m ago)   12d
+
+kubectl rollout undo deployment/example
+Warning: resource deployments/example was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/example rolled back
