@@ -1,72 +1,48 @@
-kubectl get pod
-NAME                        READY   STATUS    RESTARTS   AGE
-frontend-7cd84c5fcf-c7hjz   1/1     Running   0          3m36s
-frontend-7cd84c5fcf-cxjld   1/1     Running   0          3m36s
-frontend-7cd84c5fcf-dfkq2   1/1     Running   0          3m36s
+kubectl delete pod ubuntu-sleeper-3
+pod "ubuntu-sleeper-3" deleted from default namespace
 
-kubectl set image --help
-Update existing container image(s) of resources.
+kubectl run webapp-green --image kodekloud/webapp-color --dry-run=client -o yaml > pod.yaml
 
-kubectl set image deployment frontend simple-webapp=kodekloud/webapp-color:v2
-deployment.apps/frontend image updated
+kubectl apply -f pod.yaml
+pod/webapp-green created
 
 kubectl get pod
-NAME                        READY   STATUS        RESTARTS   AGE
-frontend-5468c8b846-j6j62   1/1     Running       0          7s
-frontend-5468c8b846-rr9m5   1/1     Running       0          7s
-frontend-7cd84c5fcf-c7hjz   1/1     Running       0          7m13s
-frontend-7cd84c5fcf-cxjld   1/1     Running       0          7m13s
-frontend-7cd84c5fcf-dfkq2   1/1     Running       0          7m13s
-frontend-7cd84c5fcf-hb2mk   1/1     Terminating   0          7m13s
+NAME               READY   STATUS    RESTARTS   AGE
+ubuntu-sleeper     1/1     Running   0          20m
+ubuntu-sleeper-2   1/1     Running   0          14m
+ubuntu-sleeper-3   1/1     Running   0          8m28s
+webapp-green       1/1     Running   0          5s
 
-kubectl describe deployment frontend
-Name:                   frontend
-Namespace:              default
-CreationTimestamp:      Wed, 16 Dec 2026 15:32:16 +0000
-Labels:                 <none>
-Annotations:            deployment.kubernetes.io/revision: 2
-Selector:               name=webapp
-Replicas:               4 desired | 4 updated | 5 total | 3 available | 2 unavailable
-StrategyType:           RollingUpdate
+ubectl describe pod webapp-green
 
-kubectl get pod
-NAME                        READY   STATUS        RESTARTS   AGE
-frontend-5468c8b846-4b9dm   1/1     Running       0          48s
-frontend-5468c8b846-j6j62   1/1     Running       0          69s
-frontend-5468c8b846-m8vk9   1/1     Running       0          48s
-frontend-5468c8b846-rr9m5   1/1     Running       0          69s
-frontend-7cd84c5fcf-dfkq2   1/1     Terminating   0          8m15s
+cat Dockerfile
+FROM python:3.6-alpine
 
-kubectl get pod
-NAME                        READY   STATUS    RESTARTS   AGE
-frontend-5468c8b846-4b9dm   1/1     Running   0          88s
-frontend-5468c8b846-j6j62   1/1     Running   0          109s
-frontend-5468c8b846-m8vk9   1/1     Running   0          88s
-frontend-5468c8b846-rr9m5   1/1     Running   0          109s
+RUN pip install flask
 
-kubectl describe deployment/frontend
-Name:                   frontend
-Namespace:              default
-CreationTimestamp:      Wed, 16 Dec 2026 15:32:16 +0000
-Labels:                 <none>
-Annotations:            deployment.kubernetes.io/revision: 2
-Selector:               name=webapp
-Replicas:               4 desired | 4 updated | 4 total | 4 available | 0 unavailable
-StrategyType:           RollingUpdate
+COPY . /opt/
 
-kubectl edit deployment/frontend
-deployment.apps/frontend edited
+EXPOSE 8080
 
-kubectl describe deployment/frontend
-Name:               frontend
-Namespace:          default
-CreationTimestamp:  Wed, 16 Dec 2026 15:32:16 +0000
-Labels:             <none>
-Annotations:        deployment.kubernetes.io/revision: 2
-Selector:           name=webapp
-Replicas:           4 desired | 4 updated | 4 total | 4 available | 0 unavailable
-StrategyType:       Recreate
+WORKDIR /opt
 
-kubectl set image deployment/frontend simple-webapp=kodekloud/webapp-color:v3
-deployment.apps/frontend image updated
+ENTRYPOINT ["python", "app.py"]
 
+cat Dockerfile2
+FROM python:3.6-alpine
+
+RUN pip install flask
+
+COPY . /opt/
+
+EXPOSE 8080
+
+WORKDIR /opt
+
+ENTRYPOINT ["python", "app.py"]
+
+CMD ["--color", "red"]
+
+cd /root/webapp-color-2
+
+cat webapp-color-pod.yaml
