@@ -1,39 +1,72 @@
 kubectl get pod
-NAME                       READY   STATUS    RESTARTS      AGE
-example-78f6f5c54b-57jkn   1/1     Running   0             9m3s
-example-78f6f5c54b-7fzlj   1/1     Running   0             9m3s
-example-78f6f5c54b-q4c6n   1/1     Running   0             9m3s
-jimmy                      1/1     Running   3 (11m ago)   5d20h
-myapp-pod                  1/1     Running   7 (11m ago)   12d
+NAME                        READY   STATUS    RESTARTS   AGE
+frontend-7cd84c5fcf-c7hjz   1/1     Running   0          3m36s
+frontend-7cd84c5fcf-cxjld   1/1     Running   0          3m36s
+frontend-7cd84c5fcf-dfkq2   1/1     Running   0          3m36s
 
-kubectl apply -f deployment.yaml
-deployment.apps/example configured
+kubectl set image --help
+Update existing container image(s) of resources.
+
+kubectl set image deployment frontend simple-webapp=kodekloud/webapp-color:v2
+deployment.apps/frontend image updated
 
 kubectl get pod
-NAME                       READY   STATUS         RESTARTS      AGE
-example-78f6f5c54b-57jkn   1/1     Running        0             10m
-example-78f6f5c54b-7fzlj   1/1     Running        0             10m
-example-78f6f5c54b-q4c6n   1/1     Running        0             10m
-example-867dfd566f-cbczh   0/1     ErrImagePull   0             11s
-jimmy                      1/1     Running        3 (13m ago)   5d20h
-myapp-pod                  1/1     Running        7 (13m ago)   12d
+NAME                        READY   STATUS        RESTARTS   AGE
+frontend-5468c8b846-j6j62   1/1     Running       0          7s
+frontend-5468c8b846-rr9m5   1/1     Running       0          7s
+frontend-7cd84c5fcf-c7hjz   1/1     Running       0          7m13s
+frontend-7cd84c5fcf-cxjld   1/1     Running       0          7m13s
+frontend-7cd84c5fcf-dfkq2   1/1     Running       0          7m13s
+frontend-7cd84c5fcf-hb2mk   1/1     Terminating   0          7m13s
 
-kubectl rollout undo deployment/example
-Warning: resource deployments/example was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
-deployment.apps/example rolled back
+kubectl describe deployment frontend
+Name:                   frontend
+Namespace:              default
+CreationTimestamp:      Wed, 16 Dec 2026 15:32:16 +0000
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               name=webapp
+Replicas:               4 desired | 4 updated | 5 total | 3 available | 2 unavailable
+StrategyType:           RollingUpdate
 
+kubectl get pod
+NAME                        READY   STATUS        RESTARTS   AGE
+frontend-5468c8b846-4b9dm   1/1     Running       0          48s
+frontend-5468c8b846-j6j62   1/1     Running       0          69s
+frontend-5468c8b846-m8vk9   1/1     Running       0          48s
+frontend-5468c8b846-rr9m5   1/1     Running       0          69s
+frontend-7cd84c5fcf-dfkq2   1/1     Terminating   0          8m15s
 
-kubectl get replicaset
-NAME                 DESIRED   CURRENT   READY   AGE
-example-78f6f5c54b   3         3         3       15m
-example-867dfd566f   0         0         0       5m30s
+kubectl get pod
+NAME                        READY   STATUS    RESTARTS   AGE
+frontend-5468c8b846-4b9dm   1/1     Running   0          88s
+frontend-5468c8b846-j6j62   1/1     Running   0          109s
+frontend-5468c8b846-m8vk9   1/1     Running   0          88s
+frontend-5468c8b846-rr9m5   1/1     Running   0          109s
 
-kubectl rollout status deployment/example
-deployment "example" successfully rolled out
+kubectl describe deployment/frontend
+Name:                   frontend
+Namespace:              default
+CreationTimestamp:      Wed, 16 Dec 2026 15:32:16 +0000
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               name=webapp
+Replicas:               4 desired | 4 updated | 4 total | 4 available | 0 unavailable
+StrategyType:           RollingUpdate
 
-kubectl rollout history deployment/example
-deployment.apps/example 
-REVISION  CHANGE-CAUSE
-2         <none>
-3         <none>
+kubectl edit deployment/frontend
+deployment.apps/frontend edited
+
+kubectl describe deployment/frontend
+Name:               frontend
+Namespace:          default
+CreationTimestamp:  Wed, 16 Dec 2026 15:32:16 +0000
+Labels:             <none>
+Annotations:        deployment.kubernetes.io/revision: 2
+Selector:           name=webapp
+Replicas:           4 desired | 4 updated | 4 total | 4 available | 0 unavailable
+StrategyType:       Recreate
+
+kubectl set image deployment/frontend simple-webapp=kodekloud/webapp-color:v3
+deployment.apps/frontend image updated
 
