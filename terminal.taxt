@@ -1,48 +1,34 @@
-kubectl delete pod ubuntu-sleeper-3
-pod "ubuntu-sleeper-3" deleted from default namespace
+kubectl create configmap --help
 
-kubectl run webapp-green --image kodekloud/webapp-color --dry-run=client -o yaml > pod.yaml
+vi config-map.yaml
 
-kubectl apply -f pod.yaml
-pod/webapp-green created
+kubectl apply -f config-map.yaml
+configmap/app-config created
 
-kubectl get pod
-NAME               READY   STATUS    RESTARTS   AGE
-ubuntu-sleeper     1/1     Running   0          20m
-ubuntu-sleeper-2   1/1     Running   0          14m
-ubuntu-sleeper-3   1/1     Running   0          8m28s
-webapp-green       1/1     Running   0          5s
+kubectl get configmap
+NAME               DATA   AGE
+app-config         2      25s
+kube-root-ca.crt   1      31d
 
-ubectl describe pod webapp-green
+kubectl describe configmap app-config
+Name:         app-config
+Namespace:    default
+Labels:       <none>
+Annotations:  <none>
 
-cat Dockerfile
-FROM python:3.6-alpine
+Data
+====
+APP_COLOR:
+----
+blue
 
-RUN pip install flask
+APP_MODE:
+----
+prod
 
-COPY . /opt/
 
-EXPOSE 8080
+BinaryData
+====
 
-WORKDIR /opt
+Events:  <none>
 
-ENTRYPOINT ["python", "app.py"]
-
-cat Dockerfile2
-FROM python:3.6-alpine
-
-RUN pip install flask
-
-COPY . /opt/
-
-EXPOSE 8080
-
-WORKDIR /opt
-
-ENTRYPOINT ["python", "app.py"]
-
-CMD ["--color", "red"]
-
-cd /root/webapp-color-2
-
-cat webapp-color-pod.yaml
