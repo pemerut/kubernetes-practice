@@ -1,16 +1,44 @@
-kubectl create secret --help
-Create a secret with specified type.
+kubectl get pod
+NAME   READY   STATUS              RESTARTS   AGE
+red    0/3     ContainerCreating   0          13s
 
-kubectl create secret generic --help
-Create a secret based on a file, directory, or specified literal value.
+kubectl get pod
+NAME   READY   STATUS    RESTARTS   AGE
+blue   2/2     Running   0          11s
+red    3/3     Running   0          39s
 
-kubectl api-resources | grep 'secret'
-secrets                                          v1                                true         Secret
+kubectl describe pod blue
+Name:             blue
 
-echo -n 'hello' | base64
-aGVsbG8=
+cat pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: yellow
+spec:
+  containers:
+  - name: lemon
+    image: busybox
+    command: ["sleep", "1000"]
+  - name: gold
+    image: redis
 
-echo -n 'aGVsbG8=' | base64 --decode
-hello
+    kubectl apply -f pod.yaml
+pod/yellow created
 
-kubectl explain secret
+kubectl get pod
+NAME     READY   STATUS    RESTARTS   AGE
+blue     2/2     Running   0          4m57s
+red      3/3     Running   0          5m25s
+yellow   2/2     Running   0          23s
+
+kubectl -n elastic-stack logs kibana
+
+kubectl get pod -n elastic-stack
+NAME             READY   STATUS    RESTARTS   AGE
+app              1/1     Running   0          7m54s
+elastic-search   1/1     Running   0          7m54s
+kibana           1/1     Running   0          7m53s
+
+kubectl exec app -n elastic-stack -it -- cat /log/app.log
+
