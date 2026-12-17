@@ -1,34 +1,16 @@
-kubectl create configmap --help
+kubectl create secret --help
+Create a secret with specified type.
 
-vi config-map.yaml
+kubectl create secret generic --help
+Create a secret based on a file, directory, or specified literal value.
 
-kubectl apply -f config-map.yaml
-configmap/app-config created
+kubectl api-resources | grep 'secret'
+secrets                                          v1                                true         Secret
 
-kubectl get configmap
-NAME               DATA   AGE
-app-config         2      25s
-kube-root-ca.crt   1      31d
+echo -n 'hello' | base64
+aGVsbG8=
 
-kubectl describe configmap app-config
-Name:         app-config
-Namespace:    default
-Labels:       <none>
-Annotations:  <none>
+echo -n 'aGVsbG8=' | base64 --decode
+hello
 
-Data
-====
-APP_COLOR:
-----
-blue
-
-APP_MODE:
-----
-prod
-
-
-BinaryData
-====
-
-Events:  <none>
-
+kubectl explain secret
