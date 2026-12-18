@@ -1,69 +1,60 @@
 ls
-deployment.yml  skooner-sa-token.txt\
+deployment.yml  skooner-sa-token.txt
 
 kubectl apply -f deployment.yml
-deployment.apps/flask-web-app created
-service/flask-web-app-service created
+deployment.apps/nginx-deployment created
 
 cat deployment.yml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: flask-web-app
+  name: nginx-deployment
+  labels:
+    app: nginx
 spec:
-  replicas: 2
+  replicas: 7
   selector:
     matchLabels:
-      app: flask-app
+      app: nginx
   template:
     metadata:
       labels:
-        app: flask-app
+        app: nginx
     spec:
       containers:
-      - name: flask
-        image: rakshithraka/flask-web-app
+      - name: nginx
+        image: nginx:1.14.2
         ports:
         - containerPort: 80
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: flask-web-app-service
-spec:
-  type: ClusterIP
-  selector:
-    app: flask-app
-  ports:
-   - port: 80
-     targetPort: 80
 
+
+kubectl apply -f autoscale.yml
+horizontalpodautoscaler.autoscaling/nginx-deployment created
+
+kubectl get hpa
+NAME               REFERENCE                     TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+nginx-deployment   Deployment/nginx-deployment   cpu: <unknown>/80%   1         3         3          16s
 
 kubectl get deployment
-NAME            READY   UP-TO-DATE   AVAILABLE   AGE
-flask-web-app   2/2     2            2           89s
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   3/3     3            3           5m1s
 
-kubectl get pod
-NAME                             READY   STATUS    RESTARTS   AGE
-flask-web-app-5955cc5b99-bxswp   1/1     Running   0          111s
-flask-web-app-5955cc5b99-jd9t7   1/1     Running   0          111s
+kubectl describe hpa nginx-deployment
+Name:                                                  nginx-deployment
 
-kubectl scale deployment flask-web-app --replicas=3
-deployment.apps/flask-web-app scaled
+resources:
+          requests:
+            cpu: "100m"
+          limits:
+            cpu: "200m"
 
-kubectl get pod
-NAME                             READY   STATUS    RESTARTS   AGE
-flask-web-app-5955cc5b99-bxswp   1/1     Running   0          3m38s
-flask-web-app-5955cc5b99-cxb7x   1/1     Running   0          12s
-flask-web-app-5955cc5b99-jd9t7   1/1     Running   0          3m38s
-
- kubectl scale deployment flask-web-app --replicas=50
-deployment.apps/flask-web-app scaled
+kubectl apply -f deployment.yml
+deployment.apps/nginx-deployment configured
 
 kubectl get deployment
-NAME            READY   UP-TO-DATE   AVAILABLE   AGE
-flask-web-app   3/50    50           3           5m9s
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   3/3     3            3           8m17s
 
-kubectl scale deployment flask-web-app --replicas=10
-deployment.apps/flask-web-app scaled
-
+kubectl get hpa --watch
+NAME               REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+nginx-deployment   Deployment/nginx-deployment   cpu: 0%/80%   1         3         1          5m49s
