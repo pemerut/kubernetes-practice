@@ -1,6 +1,69 @@
-kubectl autoscale deployment my-app \
---cpu=50% --min=1 --max=10
+ls
+deployment.yml  skooner-sa-token.txt\
 
-kubectl get hpa
+kubectl apply -f deployment.yml
+deployment.apps/flask-web-app created
+service/flask-web-app-service created
 
-kubectl delete hpa my-app
+cat deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-web-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-app
+  template:
+    metadata:
+      labels:
+        app: flask-app
+    spec:
+      containers:
+      - name: flask
+        image: rakshithraka/flask-web-app
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-web-app-service
+spec:
+  type: ClusterIP
+  selector:
+    app: flask-app
+  ports:
+   - port: 80
+     targetPort: 80
+
+
+kubectl get deployment
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+flask-web-app   2/2     2            2           89s
+
+kubectl get pod
+NAME                             READY   STATUS    RESTARTS   AGE
+flask-web-app-5955cc5b99-bxswp   1/1     Running   0          111s
+flask-web-app-5955cc5b99-jd9t7   1/1     Running   0          111s
+
+kubectl scale deployment flask-web-app --replicas=3
+deployment.apps/flask-web-app scaled
+
+kubectl get pod
+NAME                             READY   STATUS    RESTARTS   AGE
+flask-web-app-5955cc5b99-bxswp   1/1     Running   0          3m38s
+flask-web-app-5955cc5b99-cxb7x   1/1     Running   0          12s
+flask-web-app-5955cc5b99-jd9t7   1/1     Running   0          3m38s
+
+ kubectl scale deployment flask-web-app --replicas=50
+deployment.apps/flask-web-app scaled
+
+kubectl get deployment
+NAME            READY   UP-TO-DATE   AVAILABLE   AGE
+flask-web-app   3/50    50           3           5m9s
+
+kubectl scale deployment flask-web-app --replicas=10
+deployment.apps/flask-web-app scaled
+
