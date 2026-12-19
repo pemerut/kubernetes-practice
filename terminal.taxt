@@ -1,60 +1,75 @@
+kubectl get pod
+NAME                       READY   STATUS    RESTARTS         AGE
+example-78f6f5c54b-57jkn   1/1     Running   3 (4m32s ago)    3d5h
+example-78f6f5c54b-7fzlj   1/1     Running   3 (4m32s ago)    3d5h
+example-78f6f5c54b-q4c6n   1/1     Running   3 (4m32s ago)    3d5h
+jimmy                      1/1     Running   6 (4m32s ago)    9d
+myapp-pod                  1/1     Running   10 (4m32s ago)   16d
+
+kubectl top pod example-78f6f5c54b-57jkn
+NAME                       CPU(cores)   MEMORY(bytes)   
+example-78f6f5c54b-57jkn   0m           16Mi
+
+kubectl apply -f /root/vpa-crds.yml
+customresourcedefinition.apiextensions.k8s.io/verticalpodautoscalercheckpoints.autoscaling.k8s.io created
+customresourcedefinition.apiextensions.k8s.io/verticalpodautoscalers.autoscaling.k8s.io created
+
+kubectl apply -f /root/vpa-rbac.yml
+clusterrole.rbac.authorization.k8s.io/system:metrics-reader created
+clusterrole.rbac.authorization.k8s.io/system:vpa-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-status-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-checkpoint-actor created
+clusterrole.rbac.authorization.k8s.io/system:evictioner created
+clusterrole.rbac.authorization.k8s.io/system:vpa-updater-in-place created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-updater-in-place-binding created
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-actor created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-status-actor created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-checkpoint-actor created
+clusterrole.rbac.authorization.k8s.io/system:vpa-target-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-target-reader-binding created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-evictioner-binding created
+serviceaccount/vpa-admission-controller created
+serviceaccount/vpa-recommender created
+serviceaccount/vpa-updater created
+clusterrole.rbac.authorization.k8s.io/system:vpa-admission-controller created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-admission-controller created
+clusterrole.rbac.authorization.k8s.io/system:vpa-status-reader created
+clusterrolebinding.rbac.authorization.k8s.io/system:vpa-status-reader-binding created
+role.rbac.authorization.k8s.io/system:leader-locking-vpa-updater created
+rolebinding.rbac.authorization.k8s.io/system:leader-locking-vpa-updater created
+role.rbac.authorization.k8s.io/system:leader-locking-vpa-recommender created
+rolebinding.rbac.authorization.k8s.io/system:leader-locking-vpa-recommender created
+
+kubectl get pod
+No resources found in default namespace.
+
+NAME                                        READY   STATUS    RESTARTS   AGE kubectl get pod -n kube-system 
+coredns-dd95fdc58-4w74c                     1/1     Running   0          59m
+coredns-dd95fdc58-9lrdz                     1/1     Running   0          59m
+etcd-controlplane                           1/1     Running   0          59m
+kube-apiserver-controlplane                 1/1     Running   0          59m
+kube-controller-manager-controlplane        1/1     Running   0          59m
+kube-proxy-mmxg5                            1/1     Running   0          59m
+kube-proxy-mxx6t                            1/1     Running   0          59m
+kube-scheduler-controlplane                 1/1     Running   0          59m
+vpa-admission-controller-54bf55d747-jx9wh   1/1     Running   0          2m33s
+vpa-recommender-785f59768d-nhpf2            1/1     Running   0          2m34s
+vpa-updater-7d644d7885-cnc55                1/1     Running   0          2m34s
+
+kubectl get crds
+NAME                                                  SCOPE        VERSIONS      CREATED AT
+verticalpodautoscalercheckpoints.autoscaling.k8s.io   Namespaced   v1(storage)   2026-12-19T20:36:41Z
+verticalpodautoscalers.autoscaling.k8s.io             Namespaced   v1(storage)   2026-12-19T20:36:41Z
+
 ls
-deployment.yml  skooner-sa-token.txt
+autoscaler  flask-app.yml  vpa-crds.yml  vpa-rbac.yml
 
-kubectl apply -f deployment.yml
-deployment.apps/nginx-deployment created
-
-cat deployment.yml
+cat flask-app.yml
 apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nginx-deployment
-  labels:
-    app: nginx
-spec:
-  replicas: 7
-  selector:
-    matchLabels:
-      app: nginx
-  template:
-    metadata:
-      labels:
-        app: nginx
-    spec:
-      containers:
-      - name: nginx
-        image: nginx:1.14.2
-        ports:
-        - containerPort: 80
 
+kubectl apply -f flask-app.yml
+deployment.apps/flask-app created
+service/flask-app-service created
+verticalpodautoscaler.autoscaling.k8s.io/flask-app created
 
-kubectl apply -f autoscale.yml
-horizontalpodautoscaler.autoscaling/nginx-deployment created
-
-kubectl get hpa
-NAME               REFERENCE                     TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
-nginx-deployment   Deployment/nginx-deployment   cpu: <unknown>/80%   1         3         3          16s
-
-kubectl get deployment
-NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-nginx-deployment   3/3     3            3           5m1s
-
-kubectl describe hpa nginx-deployment
-Name:                                                  nginx-deployment
-
-resources:
-          requests:
-            cpu: "100m"
-          limits:
-            cpu: "200m"
-
-kubectl apply -f deployment.yml
-deployment.apps/nginx-deployment configured
-
-kubectl get deployment
-NAME               READY   UP-TO-DATE   AVAILABLE   AGE
-nginx-deployment   3/3     3            3           8m17s
-
-kubectl get hpa --watch
-NAME               REFERENCE                     TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
-nginx-deployment   Deployment/nginx-deployment   cpu: 0%/80%   1         3         1          5m49s
