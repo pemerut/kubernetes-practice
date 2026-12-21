@@ -1,98 +1,80 @@
-kubectl apply -f vpa-cpu-testing.yml
-deployment.apps/flask-app-4 created
-service/flask-app-4-service created
-kubectl get all
-NAME                                      READY   STATUS    RESTARTS   AGE
-pod/flask-app-4-56cc788cb8-xxxxx         1/1     Running   0          15s
-pod/flask-app-4-56cc788cb8-yyyyy         1/1     Running   0          15s
+kubectl get nodes
+cat /etc/*-release
 
-NAME                            TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)
-service/flask-app-4-service     NodePort    172.20.134.85    <none>        80:30080/TCP
-...
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: flask-app-4
-  labels:
-    app: flask-app-4
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: flask-app-4
-  template:
-    metadata:
-      labels:
-        app: flask-app-4
-    spec:
-      containers:
-      - name: flask-app-4
-        image: kodekloud/flask-session-app:1
-        ports:
-        - name: http
-          containerPort: 8080
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: flask-app-4-service
-  labels:
-    app: flask-app-4
-spec:
-  type: NodePort
-  selector:
-    app: flask-app-4
-  ports:
-  - name: http
-    protocol: TCP
-    port: 80
-    targetPort: 8080
-    nodePort: 30080
+controlplane ~ ➜ kubectl get node
+NAME           STATUS   ROLES          AGE   VERSION
+controlplane   Ready    control-plane  98m   v1.28.0
+node01         Ready    <none>         98m   v1.28.0
 
-    kubectl top pod
-NAME                                 CPU(cores)   MEMORY(bytes)
-flask-app-4-56cc788cb8-xxxxx         1m           19Mi
-flask-app-4-56cc788cb8-yyyyy         1m           19Mi
+# Replace `v1.29` with the minor release you are targeting.
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-archive-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
 
-kubectl apply -f vpa-cpu.yml
-verticalpodautoscaler.autoscaling.k8s.io/flask-app created
-kubectl get vpa
-NAME       MODE   CPU   MEM   PROVIDED   AGE
-flask-app  Off                         7s
-kubectl describe vpa flask-app
-Resource Policy:
-  Container Policies:
-    Container Name: *
-    Controlled Resources:
-      cpu
-    Max Allowed:
-      Cpu: 1000m
-    Min Allowed:
-      Cpu: 100m
-Target Ref:
-  API Version:  apps/v1
-  Kind:         Deployment
-  Name:         flask-app-4
-Update Policy:
-  Update Mode:  Off
-  ---
-apiVersion: "autoscaling.k8s.io/v1"
-kind: VerticalPodAutoscaler
-metadata:
-  name: flask-app
-spec:
-  targetRef:
-    apiVersion: "apps/v1"
-    kind: Deployment
-    name: flask-app-4
-  updatePolicy:
-    updateMode: "Off"  # You can set this to "Auto" if you want automatic updates
-  resourcePolicy:
-    containerPolicies:
-      - containerName: '*'
-        minAllowed:
-          cpu: 100m
-        maxAllowed:
-          cpu: 1000m
-  controlledResources: ["cpu"]
-  
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-archive-keyring.gpg
+
+sudo apt-get update
+
+sudo apt update
+sudo apt-cache madison kubeadm
+\
+kubeadm | 1.29.3-1.1 | https://pkgs.k8s.io/core:/stable:/v1.29/deb  Packages
+kubeadm | 1.29.2-1.1 | https://pkgs.k8s.io/core:/stable:/v1.29/deb  Packages
+kubeadm | 1.29.1-1.1 | https://pkgs.k8s.io/core:/stable:/v1.29/deb  Packages
+kubeadm | 1.29.0-1.1 | https://pkgs.k8s.io/core:/stable:/v1.29/deb  Packages
+
+# On a control-plane node: install the selected kubeadm package
+sudo apt-mark unhold kubeadm && \
+sudo apt-get update && \
+sudo apt-get install -y kubeadm='1.29.3-1.1' && \
+sudo apt-mark hold kubeadm
+
+kubeadm version
+sudo kubeadm upgrade plan
+
+# Apply the control-plane upgrade (runs on a control-plane node)
+sudo kubeadm upgrade apply v1.29.3
+
+[upgrade/successful] SUCCESS! Your cluster was upgraded to "v1.29.3".
+[upgrade/kubelet] Now that your control plane is upgraded, please proceed with upgrading your kubelets if you haven't already done so.
+
+# Replace `controlplane` with the node name you want to drain
+kubectl drain `controlplane` --ignore-daemonsets
+
+sudo apt-mark unhold kubelet kubectl && \
+sudo apt-get update && \
+sudo apt-get install -y kubelet='1.29.3-1.1' kubectl='1.29.3-1.1' && \
+sudo apt-mark hold kubelet kubectl
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+
+# Re-enable scheduling on the node
+kubectl uncordon `controlplane`
+
+# On each worker node
+sudo apt-mark unhold kubeadm && \
+sudo apt-get update && \
+sudo apt-get install -y kubeadm='1.29.3-1.1' && \
+sudo apt-mark hold kubeadm
+
+# On the worker node being upgraded
+sudo kubeadm upgrade node
+
+# From a machine with kubectl access (replace `node01` with the worker name)
+kubectl drain `node01` --ignore-daemonsets
+
+# On the worker node
+sudo apt-mark unhold kubelet kubectl && \
+sudo apt-get update && \
+sudo apt-get install -y kubelet='1.29.3-1.1' kubectl='1.29.3-1.1' && \
+sudo apt-mark hold kubelet kubectl
+
+sudo systemctl daemon-reload
+sudo systemctl restart kubelet
+
+# From a machine with kubectl access
+kubectl uncordon `node01`
+
+kubectl get nodes
+NAME         STATUS   ROLES          AGE   VERSION
+controlplane Ready    control-plane  125m  v1.29.3
+node01       Ready    <none>         124m  v1.29.3
